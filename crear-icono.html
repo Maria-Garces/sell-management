@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Generador de Ícono</title>
+  <style>
+    body { font-family: system-ui, sans-serif; text-align: center; background: #fdf8f3; padding: 24px; color: #2b2118; }
+    canvas { width: 200px; height: 200px; border-radius: 36px; box-shadow: 0 8px 24px rgba(0,0,0,.18); margin: 16px auto; display: block; }
+    button { display: block; width: 100%; max-width: 280px; margin: 10px auto; padding: 14px; border: none; border-radius: 10px; background: #b45309; color: #fff; font-weight: 700; font-size: 1rem; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <h2>🍪 Tu Ícono Personalizado</h2>
+  <canvas id="c" width="512" height="512"></canvas>
+  <button onclick="dl(192)">1. Descargar icon-192.png</button>
+  <button onclick="dl(512)">2. Descargar icon-512.png</button>
+  <script>
+    const c = document.getElementById('c'), ctx = c.getContext('2d');
+    const bg = ctx.createLinearGradient(0, 0, 512, 512);
+    bg.addColorStop(0, '#c2590a'); bg.addColorStop(1, '#78350f');
+    ctx.fillStyle = bg; ctx.fillRect(0, 0, 512, 512);
+
+    const glow = ctx.createRadialGradient(256, 256, 20, 256, 256, 220);
+    glow.addColorStop(0, 'rgba(254,243,199,0.28)'); glow.addColorStop(1, 'rgba(254,243,199,0)');
+    ctx.fillStyle = glow; ctx.fillRect(0, 0, 512, 512);
+
+    ctx.save();
+    ctx.shadowColor = 'rgba(0,0,0,0.35)'; ctx.shadowBlur = 24; ctx.shadowOffsetY = 12;
+    ctx.fillStyle = '#b97128'; ctx.beginPath(); ctx.arc(246, 256, 148, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+
+    const dough = ctx.createRadialGradient(210, 215, 15, 246, 252, 142);
+    dough.addColorStop(0, '#f7cb82'); dough.addColorStop(1, '#d88e37');
+    ctx.fillStyle = dough; ctx.beginPath(); ctx.arc(246, 252, 138, 0, Math.PI * 2); ctx.fill();
+
+    [[192,200,18],[275,182,15],[318,238,17],[222,268,20],[172,286,14],[264,322,16],[244,215,12],[304,296,13]].forEach(([x,y,r]) => {
+      ctx.fillStyle = '#451a03'; ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#7c3f16'; ctx.beginPath(); ctx.arc(x - r*0.25, y - r*0.25, r*0.35, 0, Math.PI * 2); ctx.fill();
+    });
+
+    ctx.save();
+    ctx.shadowColor = 'rgba(0,0,0,0.28)'; ctx.shadowBlur = 12; ctx.shadowOffsetY = 6;
+    ctx.fillStyle = '#f59e0b'; ctx.beginPath(); ctx.arc(348, 348, 54, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+    ctx.fillStyle = '#fde047'; ctx.beginPath(); ctx.arc(348, 348, 44, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#78350f'; ctx.font = 'bold 58px system-ui, sans-serif';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('$', 348, 351);
+
+    function dl(sz) {
+      const t = document.createElement('canvas'); t.width = sz; t.height = sz;
+      t.getContext('2d').drawImage(c, 0, 0, sz, sz);
+      t.toBlob(b => {
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(b); a.download = `icon-${sz}.png`; a.click();
+      }, 'image/png');
+    }
+  </script>
+</body>
+</html>
