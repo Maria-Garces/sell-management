@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Galletitas BCV · Control</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+<header>
+  <div class="header-inner">
+    <div class="brand">
+      <h1>🍪 Galletitas Control</h1>
+      <small>Paquete de 3 galletas · $2.50 c/u</small>
+    </div>
+    <div class="rate-box">
+      <label for="rateInput">Tasa BCV (Bs/$):</label>
+      <input type="number" id="rateInput" step="0.01" min="0" placeholder="0.00" />
+      <button class="btn-mini" id="btnFetchRate" type="button">🔄 BCV</button>
+      <div class="rate-status" id="rateStatus">Cargando tasa...</div>
+    </div>
+  </div>
+</header>
+
+<div class="container">
+  <div class="tabs">
+    <button class="tab-btn active" data-tab="resumen">📊 Resumen</button>
+    <button class="tab-btn" data-tab="vender">🛒 Vender</button>
+    <button class="tab-btn" data-tab="fiados">📝 Fiados (<span id="pendingCount">0</span>)</button>
+    <button class="tab-btn" data-tab="cajas">📦 Cajas</button>
+  </div>
+
+  <section class="section active" id="tab-resumen">
+    <div class="kpis">
+      <div class="kpi"><span>Stock disponible</span><strong id="kpiStock">0 paq.</strong><small id="kpiStockBoxes">0 cajas equiv.</small></div>
+      <div class="kpi"><span>Por cobrar (Fiados)</span><strong id="kpiPendingUsd">$0.00</strong><small id="kpiPendingBs">Bs. 0.00 hoy</small></div>
+      <div class="kpi green"><span>Total cobrado (Caja)</span><strong id="kpiCollectedUsd">$0.00</strong><small id="kpiCollectedBreakdown">$0 div. · Bs. 0.00</small></div>
+      <div class="kpi"><span>Inversión en cajas</span><strong id="kpiInvestedUsd">$0.00</strong><small id="kpiBoxesCount">0 cajas compradas</small></div>
+      <div class="kpi" id="kpiBalanceCard"><span>Recuperado vs Inversión</span><strong id="kpiBalanceUsd">$0.00</strong><small>Cobrado menos inversión</small></div>
+      <div class="kpi green"><span>Balance total (+ Fiados)</span><strong id="kpiProjectedUsd">$0.00</strong><small>Si cobras todo hoy</small></div>
+    </div>
+    <div class="card">
+      <h2>💵 Precios al día (BCV: <span id="lblRate">0.00</span> Bs/$)</h2>
+      <div class="calc-grid" id="priceGrid"></div>
+    </div>
+    <div class="card">
+      <h2>🕒 Últimos movimientos</h2>
+      <div class="item-list" id="recentSalesList"></div>
+    </div>
+  </section>
+
+  <section class="section" id="tab-vender">
+    <div class="card">
+      <h2>Registrar Venta</h2>
+      <form id="saleForm">
+        <div class="row">
+          <label class="field">Cliente <input type="text" id="saleClient" required placeholder="Ej: María" /></label>
+          <label class="field">Cantidad ($2.50 c/u) <input type="number" id="saleQty" min="1" value="1" required /></label>
+        </div>
+        <div class="row">
+          <label class="field">¿Cómo paga hoy?
+            <select id="saleType">
+              <option value="pending">Fiado (Por cobrar luego)</option>
+              <option value="bs">Pagado hoy en Bolívares (BCV)</option>
+              <option value="usd">Pagado hoy en Divisas ($)</option>
+            </select>
+          </label>
+          <label class="field" id="saleCustomBsWrap" style="display:none;">
+            Monto recibido en Bs <input type="number" id="saleCustomBs" step="0.01" min="0" />
+          </label>
+        </div>
+        <div class="preview-box" id="salePreview"></div>
+        <button class="btn" type="submit">Guardar Venta</button>
+      </form>
+    </div>
+    <div class="card">
+      <h2>Historial completo</h2>
+      <div class="item-list" id="allSalesList"></div>
+    </div>
+  </section>
+
+  <section class="section" id="tab-fiados">
+    <div class="card">
+      <h2>Cuentas por Cobrar (Tasa BCV de hoy)</h2>
+      <p class="hint">La deuda se guarda en dólares ($2.50/paq.) y se calcula en Bs el día que pagan.</p>
+      <div class="item-list" id="pendingList"></div>
+    </div>
+  </section>
+
+  <section class="section" id="tab-cajas">
+    <div class="card">
+      <h2>📦 Registrar Compra de Caja</h2>
+      <form id="boxForm">
+        <div class="row">
+          <label class="field">Cajas <input type="number" id="boxQty" min="1" value="1" required /></label>
+          <label class="field">Paquetes/caja <input type="number" id="boxPacketsPer" min="1" value="40" required /></label>
+        </div>
+        <div class="row">
+          <label class="field">Moneda de pago
+            <select id="boxPayMethod">
+              <option value="bs">Bolívares ($60/caja a BCV)</option>
+              <option value="usd">Divisas ($40/caja)</option>
+            </select>
+          </label>
+          <label class="field">Costo total USD ($) <input type="number" id="boxCostUsd" step="0.01" min="0" value="60" required /></label>
+        </div>
+        <button class="btn" type="submit">Sumar Caja e Inversión</button>
+      </form>
+    </div>
+    <div class="card">
+      <h2>Cajas Compradas</h2>
+      <div class="item-list" id="boxesList"></div>
+    </div>
+    <div class="card">
+      <h2>💾 Respaldo de Datos</h2>
+      <p class="hint">Tus datos viven en este navegador. Exporta un respaldo de vez en cuando.</p>
+      <div class="actions">
+        <button class="btn btn-secondary" type="button" id="btnExport">⬇️ Exportar (.json)</button>
+        <label class="btn btn-secondary" style="display:inline-block;">⬆️ Importar<input type="file" id="importFile" accept=".json" style="display:none;" /></label>
+      </div>
+    </div>
+  </section>
+</div>
+
+<div class="modal-backdrop" id="payModal">
+  <div class="modal">
+    <h3>Registrar Cobro / Abono</h3>
+    <div class="preview-box" id="payModalInfo"></div>
+    <form id="payForm">
+      <input type="hidden" id="paySaleId" />
+      <label class="field mb">Moneda en que paga hoy
+        <select id="payMethod">
+          <option value="bs">Bolívares (BCV de hoy)</option>
+          <option value="usd">Divisas ($)</option>
+        </select>
+      </label>
+      <label class="field mb" id="payAmountBsWrap">Monto en Bs <input type="number" id="payAmountBs" step="0.01" min="0" /></label>
+      <label class="field mb" id="payAmountUsdWrap" style="display:none;">Monto en USD <input type="number" id="payAmountUsd" step="0.01" min="0" /></label>
+      <label class="chk"><input type="checkbox" id="payFullSettle" checked /> Saldar deuda completa (ignorar céntimos por redondeo)</label>
+      <div class="actions">
+        <button class="btn btn-green" type="submit">Confirmar Pago</button>
+        <button class="btn btn-secondary" type="button" id="btnCloseModal">Cancelar</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
